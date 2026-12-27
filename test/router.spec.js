@@ -92,4 +92,31 @@ describe('xcraft.transport.router', function () {
       });
     });
   });
+
+  describe('status', function () {
+    it('ee is active when started or connected', function (done) {
+      const server = new Router(null, 'pull', xLog);
+      const client = new Router(null, 'push', xLog);
+      const active = (router) => router.status().backends.ee.active;
+
+      expect(active(server)).to.be.eql(false);
+      expect(active(client)).to.be.eql(false);
+
+      server.start({host: '127.0.0.1', port: 3336}, () => {
+        expect(active(server)).to.be.eql(true);
+
+        client.connect('ee', {port: 3336, host: '127.0.0.1'}, () => {
+          expect(active(client)).to.be.eql(true);
+
+          client.stop();
+          expect(active(client)).to.be.eql(false);
+          expect(active(server)).to.be.eql(true);
+
+          server.stop();
+          expect(active(server)).to.be.eql(false);
+          done();
+        });
+      });
+    });
+  });
 });
